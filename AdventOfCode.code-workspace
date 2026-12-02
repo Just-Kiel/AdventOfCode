@@ -1,0 +1,13 @@
+{
+  "folders": [
+    {
+      "name": "Advent of Code",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "rust-analyzer.cargo.features": "all",
+    "rust-analyzer.check.command": "clippy",
+    "terminal.integrated.cwd": "${workspaceFolder}"
+  }
+}
