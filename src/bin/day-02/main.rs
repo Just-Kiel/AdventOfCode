@@ -15,10 +15,10 @@ fn order_lists(input: &str) -> Vec<&str> {
     map
 }
 
-fn part1(input: Vec<&str>) -> usize {
+fn part1(input: Vec<&str>) -> i32 {
     let mut total = 0;
 
-    let order = vec!["r", "o", "y", "g", "b", "v"];
+    let order = vec!["r", "o", "y", "g", "b", "v", "r", "o", "y", "g", "b", "v"];
     let mut start = "r";
 
 
@@ -26,11 +26,14 @@ fn part1(input: Vec<&str>) -> usize {
         let looking_for = input[i];
 
         if looking_for == start {
-            total += order.len();
+            total += 6;
         } else {
-            let looking_for_pos = order.iter().position(|&x| x == looking_for).unwrap_or(0) +1;
-            let current = order.iter().position(|&x| x == start).unwrap_or(0)+1;
-            total += looking_for_pos.abs_diff(current);
+            let mut looking_for_pos: i32 = order.iter().position(|&x| x == looking_for).unwrap_or(0).try_into().unwrap_or(0);
+            let current: i32 = order.iter().position(|&x| x == start).unwrap_or(0).try_into().unwrap_or(0);
+            if (looking_for_pos - current) < 0 {
+                looking_for_pos += 6;
+            }
+            total += looking_for_pos - current;
             start = looking_for;
         }
     }
@@ -38,8 +41,32 @@ fn part1(input: Vec<&str>) -> usize {
     total
 }
 
-fn part2(_input: Vec<&str>) -> i32 {
-    1
+fn part2(mut input:Vec<&str>) -> i32 {
+    let mut total = 0;
+
+    let order = vec!["r", "o", "y", "g", "b", "v"];
+    let mut start = "r";
+    let mut looking_for = start;
+    let mut max_distance = 6;
+    input.remove(0);
+    input.remove(input.len()-1);
+
+    while input.len() > 0 {
+        max_distance = 6;
+        while (!input.contains(&looking_for)){
+            let pos_in_order: i32 = order.iter().position(|&x| x == looking_for).unwrap_or(0).try_into().unwrap_or(0);
+            let mut next_pos = pos_in_order - 1;
+            if (pos_in_order - 1) < 0 {
+                next_pos = order.len() as i32 - 1;
+            }
+            looking_for = order[next_pos as usize];
+            max_distance -= 1;
+        }
+        input.remove(input.iter().position(|&x| x== looking_for).unwrap());
+        total += max_distance;
+    }
+
+    total
 }
 
 #[cfg(test)]
@@ -56,29 +83,9 @@ mod tests {
 
     #[test]
     fn it_works_part2() {
-        let input = "57
-57
-55
-57
-76
-78
-57
-45
-43
-78
-43
-76
-43
-78
-57
-45
-57
-76
-43
-43
-76";
+        let input = "rybryb";
         let order = order_lists(input);
         let result = part2(order);
-        assert_eq!(result, 193050);
+        assert_eq!(result, 32);
     }
 }
